@@ -1,6 +1,6 @@
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://unpkg.com https://a.tile.openstreetmap.org https://b.tile.openstreetmap.org https://c.tile.openstreetmap.org https://a.tiles.openrailwaymap.org https://b.tiles.openrailwaymap.org https://c.tiles.openrailwaymap.org; connect-src 'self' https://cdn.holavonat.is https://cloudflareinsights.com https://static.cloudflareinsights.com; font-src 'self' data:
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://static.cloudflareinsights.com https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://unpkg.com https://a.tile.openstreetmap.org https://b.tile.openstreetmap.org https://c.tile.openstreetmap.org https://a.tiles.openrailwaymap.org https://b.tiles.openrailwaymap.org https://c.tiles.openrailwaymap.org https://visit.holavonat.is; connect-src 'self' https://cdn.holavonat.is https://visit.holavonat.is https://cloudflareinsights.com https://static.cloudflareinsights.com; frame-src https://visit.holavonat.is; font-src 'self' data:
   X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

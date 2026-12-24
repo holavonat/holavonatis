@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <title>Hol a vonat? - Valós idejű vonatkövetés Magyarországon | Live Train Tracking</title>
-  <meta name="description" content="Valós idejű vonatkövetési térkép. Nézd meg, hol járnak a vonatok most! Késések, útvonalak, állomások egy helyen. MÁV vonatok követése élőben." />
-  <meta name="keywords" content="vonat követés, MÁV, vonat térkép, vonat késés, magyar vonatok, train tracking, vonatmenetrend, vonat helyzet, holavonat" />
+  <meta name="description" content="Hol jár most a vonat, mennyit késik, és mikor ér az állomásodra? MÁV vonatok, HÉV és villamosok élőben, térképen, ingyen." />
+  <meta name="keywords" content="vonat követés, MÁV, vonat térkép, vonat késés, magyar vonatok, train tracking, vonatmenetrend, vonat helyzet, holavonat, vonatinfo" />
   <meta name="author" content="Hol a vonat?" />
   <meta name="robots" content="index, follow" />
   <meta name="language" content="Hungarian" />
 
   <meta property="og:title" content="Hol a vonat? - Valós idejű vonatkövetés Magyarországon" />
-  <meta property="og:description" content="Valós idejű vonatkövetési térkép. Nézd meg, hol járnak a vonatok most! Késések, útvonalak, állomások egy helyen." />
+  <meta property="og:description" content="Hol jár most a vonat, mennyit késik, és mikor ér az állomásodra? MÁV vonatok, HÉV és villamosok élőben, térképen, ingyen." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://holavonat.is/" />
   <meta property="og:image" content="https://holavonat.is/android-chrome-512x512.png" />
@@ -21,9 +21,9 @@
   <meta property="og:locale" content="hu_HU" />
   <meta property="og:site_name" content="Hol a vonat?" />
 
-  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Hol a vonat? - Valós idejű vonatkövetés" />
-  <meta name="twitter:description" content="Valós idejű vonatkövetési térkép. Nézd meg, hol járnak a vonatok most!" />
+  <meta name="twitter:description" content="Hol jár most a vonat, mennyit késik, és mikor ér az állomásodra? MÁV vonatok, HÉV és villamosok élőben, térképen, ingyen." />
   <meta name="twitter:image" content="https://holavonat.is/android-chrome-512x512.png" />
   <meta name="twitter:image:alt" content="Hol a vonat?" />
 
@@ -32,13 +32,15 @@
   <link rel="canonical" href="https://holavonat.is/" />
   <link rel="author" href="/humans.txt" />
   <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Information for AI agents" />
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "Hol a vonat?",
-    "description": "Valós idejű vonatkövetési térkép. MÁV vonatok élő követése, késések, útvonalak.",
+    "alternateName": ["holavonat.is", "Where's the train?"],
+    "description": "Hol jár most a vonat, mennyit késik, és mikor ér az állomásodra? MÁV vonatok, HÉV és villamosok élőben, térképen, ingyen.",
     "url": "https://holavonat.is/",
     "applicationCategory": "Transportation",
     "operatingSystem": "Web Browser",
@@ -52,7 +54,9 @@
       "name": "Hol a vonat?",
       "url": "https://holavonat.is/"
     },
-    "inLanguage": "hu",
+    "inLanguage": ["hu", "en"],
+    "isAccessibleForFree": true,
+    "sameAs": "https://github.com/holavonat/holavonatis",
     "audience": {
       "@type": "Audience",
       "geographicArea": {
@@ -102,6 +106,7 @@
       width: 100%;
     }
     #header {
+      margin: 0;
       position: absolute;
       top: 10px;
       left: 50%;
@@ -319,6 +324,8 @@
 
     #follow-box {
       position: relative;
+      display: flex;
+      gap: 6px;
       width: 100%;
       text-align: left;
       pointer-events: none;
@@ -567,6 +574,23 @@
     }
     .stop-link:hover { text-decoration: underline; }
 
+    .board td:nth-child(2) { text-align: left; }
+    .board .exp { font-weight: bold; }
+    .board .sub { color: #666; font-size: 12px; }
+    .board .tag { color: #6a1b9a; font-size: 12px; font-weight: bold; }
+    .board.gone { opacity: 0.55; }
+    .board-train {
+      padding: 4px 0;
+      border: none;
+      background: none;
+      color: #0033a0;
+      font: inherit;
+      font-weight: bold;
+      text-align: left;
+      cursor: pointer;
+    }
+    .board-train:hover { text-decoration: underline; }
+
     .station-pin {
       width: 16px;
       height: 16px;
@@ -682,6 +706,49 @@
       color: #555;
     }
 
+    .link-btn {
+      padding: 0;
+      border: none;
+      background: none;
+      color: #0033a0;
+      font: inherit;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    #stats-view {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.5);
+    }
+    #stats-view[hidden] { display: none; }
+    .stats-card {
+      display: flex;
+      flex-direction: column;
+      width: min(1100px, calc(100vw - 20px));
+      height: min(800px, calc(100vh - 20px));
+      height: min(800px, calc(100dvh - 20px));
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 6px 30px rgba(0, 0, 0, 0.35);
+    }
+    .stats-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-bottom: 1px solid #ddd;
+      font-size: 14px;
+    }
+    .stats-head b { flex: 1; }
+    .stats-head a { color: #0033a0; font-size: 12px; }
+    .stats-head .corner-close { float: none; margin: 0; }
+    #stats-frame { flex: 1; width: 100%; border: none; }
+
     #stale-warning {
       position: relative;
       width: 100%;
@@ -716,11 +783,12 @@
   </style>
 </head>
 <body>
-  <div id="header">Hol a vonat?</div>
+  <h1 id="header">Hol a vonat?</h1>
+  <noscript><p>Hol jár most a vonat, mennyit késik, és mikor ér az állomásodra? MÁV vonatok, HÉV és villamosok élőben, térképen, ingyen. A térkép használatához kapcsold be a JavaScriptet.</p></noscript>
   <div id="map"></div>
   <div id="tl">
     <div id="searchbox">
-      <input id="search" type="text" placeholder="🔍 Vonat keresése (szám, név, állomás, UIC)" autocomplete="off" aria-label="Vonat keresése" />
+      <input id="search" type="text" placeholder="🔍 Vonat, villamos, állomás" autocomplete="off" aria-label="Vonat, villamos vagy állomás keresése" />
       <div id="search-results" style="display:none;"></div>
     </div>
     <div id="follow-box">
@@ -742,6 +810,16 @@
     <div id="sheet-body" class="sheet-body"></div>
   </div>
 
+  <div id="stats-view" hidden>
+    <div class="stats-card" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+      <div class="stats-head">
+        <b id="stats-title">Látogatottság</b>
+        <a id="stats-newtab" href="https://visit.holavonat.is" target="_blank" rel="noopener">Megnyitás új lapon</a>
+        <button id="stats-close" type="button" class="corner-close" aria-label="Bezárás" title="Bezárás">✕</button>
+      </div>
+    </div>
+  </div>
+
   <div id="lang-popup" style="display:none;">
     <div class="lang-popup-card" role="dialog" aria-modal="true">
       <p id="lang-popup-msg">Do you want to switch to English?</p>
@@ -752,6 +830,7 @@
     </div>
   </div>
 
+  <script src="/stops.js"></script>
   <script>
     const I18N = {
       hu: {
@@ -770,8 +849,8 @@
         delayUnknown: "állomásozó / áthaladó (nincs késésadat)",
         emmaUpdated: "EMMA frissítve:",
         emigUpdated: "EMIG frissítve:",
-        searchPlaceholder: "🔍 Vonat keresése (szám, név, állomás, UIC)",
-        searchAria: "Vonat keresése",
+        searchPlaceholder: "🔍 Vonat, villamos, állomás",
+        searchAria: "Vonat, villamos vagy állomás keresése",
         noResults: "Nincs találat",
         followLabel: "Követett",
         followToggleTitle: "Követett vonatok",
@@ -823,6 +902,10 @@
         unknownVehicle: "Ismeretlen jármű",
         discMirrors: "Tükrök:",
         discSource: "Forráskód:",
+        discStats: "Az oldal GoatCountert használ a látogatottság mérésére:",
+        statsOpen: "Nyilvános statisztika",
+        statsTitle: "Látogatottság",
+        statsNewTab: "Megnyitás új lapon",
         discEmail: "E-mail:",
         langPrompt: "Szeretnél átváltani angolra?",
         detailsClose: "Részletek bezárása",
@@ -832,7 +915,17 @@
         legendCloseLabel: "Jelmagyarázat bezárása",
         legendRailLayer: "OpenRailwayMap",
         aboutLabel: "Információ",
-        closeLabel: "Bezárás"
+        closeLabel: "Bezárás",
+        boardUpcoming: "Érkező vonatok",
+        boardDeparted: "Nemrég elment",
+        boardEmpty: "Jelenleg nincs úton lévő vonat ehhez az állomáshoz.",
+        boardNote: "Csak a már közlekedő vagy hamarosan induló vonatok látszanak.",
+        boardStart: "innen indul",
+        boardEnd: "végállomás",
+        boardHere: "az állomáson",
+        thTime: "Várható",
+        thTrain: "Vonat",
+        thDelay: "Késés"
       },
       en: {
         title: "Where's the train? - Live train tracking in Hungary",
@@ -850,8 +943,8 @@
         delayUnknown: "stationing / in transit (no delay data)",
         emmaUpdated: "EMMA updated:",
         emigUpdated: "EMIG updated:",
-        searchPlaceholder: "🔍 Search train (number, name, station, UIC)",
-        searchAria: "Search train",
+        searchPlaceholder: "🔍 Train, tram line, station",
+        searchAria: "Search train, tram line or station",
         noResults: "No results",
         followLabel: "Followed",
         followToggleTitle: "Followed trains",
@@ -903,6 +996,10 @@
         unknownVehicle: "Unknown vehicle",
         discMirrors: "Mirrors:",
         discSource: "Source code:",
+        discStats: "This site uses GoatCounter to count visits:",
+        statsOpen: "Public statistics",
+        statsTitle: "Visitor statistics",
+        statsNewTab: "Open in a new tab",
         discEmail: "Email:",
         langPrompt: "Do you want to switch to English?",
         detailsClose: "Close details",
@@ -912,7 +1009,17 @@
         legendCloseLabel: "Close legend",
         legendRailLayer: "OpenRailwayMap",
         aboutLabel: "About",
-        closeLabel: "Close"
+        closeLabel: "Close",
+        boardUpcoming: "Incoming trains",
+        boardDeparted: "Recently departed",
+        boardEmpty: "No running train is heading to this station right now.",
+        boardNote: "Only trains that are running or about to start are shown.",
+        boardStart: "starts here",
+        boardEnd: "terminates here",
+        boardHere: "at the station",
+        thTime: "Expected",
+        thTrain: "Train",
+        thDelay: "Delay"
       }
     };
     const LANG_STORE_KEY = 'holavonat_lang';
@@ -953,10 +1060,53 @@
         t('discMirrors') + ' <br>' +
         '<a href="https://holavonat.github.io/instances" target="_blank" rel="noopener">holavonat.github.io/instances</a><br>' +
         t('discSource') + ' <br>' +
-        '<a href="https://github.com/holavonat/holavonatis" target="_blank" rel="noopener">github.com/holavonat/holavonatis</a><br><br>' +
+        '<a href="https://github.com/holavonat/holavonatis" target="_blank" rel="noopener">github.com/holavonat/holavonatis</a><br>' +
+        t('discStats') + ' <br>' +
+        '<a href="https://www.goatcounter.com" target="_blank" rel="noopener">goatcounter.com</a> · ' +
+        '<button type="button" class="link-btn" id="stats-open">' + t('statsOpen') + '</button><br><br>' +
         t('discEmail') + ' <a href="mailto:j@holavonat.is">j@holavonat.is</a>';
       const c = d.querySelector('.corner-close');
       if (c) c.addEventListener('click', function () { d.hidden = true; });
+      const s = d.querySelector('#stats-open');
+      if (s) s.addEventListener('click', function () { d.hidden = true; openStats(); });
+      const title = document.getElementById('stats-title');
+      if (title) title.textContent = t('statsTitle');
+      const tab = document.getElementById('stats-newtab');
+      if (tab) tab.textContent = t('statsNewTab');
+      const sc = document.getElementById('stats-close');
+      if (sc) { sc.setAttribute('aria-label', t('closeLabel')); sc.setAttribute('title', t('closeLabel')); }
+    }
+
+    // The public GoatCounter dashboard. The frame only exists while the view is open.
+    const STATS_URL = 'https://visit.holavonat.is';
+    function openStats() {
+      const view = document.getElementById('stats-view');
+      if (!view || !view.hidden) return;
+      const frame = document.createElement('iframe');
+      frame.id = 'stats-frame';
+      frame.title = t('statsTitle');
+      frame.referrerPolicy = 'no-referrer';
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+      frame.src = STATS_URL + '?hideui=1';
+      view.querySelector('.stats-card').appendChild(frame);
+      view.hidden = false;
+      const close = document.getElementById('stats-close');
+      if (close) close.focus();
+    }
+    function closeStats() {
+      const view = document.getElementById('stats-view');
+      if (!view || view.hidden) return false;
+      view.hidden = true;
+      const frame = document.getElementById('stats-frame');
+      if (frame) frame.remove();
+      return true;
+    }
+    function setupStats() {
+      const view = document.getElementById('stats-view');
+      const close = document.getElementById('stats-close');
+      if (!view || !close) return;
+      close.addEventListener('click', closeStats);
+      view.addEventListener('click', function (ev) { if (ev.target === view) closeStats(); });
     }
 
     function langSwitcherHtml() {
@@ -1372,7 +1522,7 @@
         const isPassed = (stop.realtimeDeparture || 0) < nowSec;
         const s = stop.stop;
         const nameCell = (s && s.lat != null && s.lon != null)
-          ? `<span class="stop-link" data-lat="${s.lat}" data-lon="${s.lon}">${escapeHtml(s.name)}</span>`
+          ? `<span class="stop-link">${escapeHtml(s.name)}</span>`
           : escapeHtml(s ? s.name : '');
 
         table += `<tr class="${isPassed ? 'passed' : ''}">
@@ -1515,12 +1665,23 @@
       const used = new Set();
       const entries = [];
 
+      // One vehicle can carry several trips (a train that splits, or its next run).
+      const tripId = v => (v.trip && v.trip.gtfsId) || '';
+      const tripsOf = new Map();
+      for (const v of emma) {
+        if (v.vehicleId) tripsOf.set(v.vehicleId, (tripsOf.get(v.vehicleId) || []).concat(tripId(v)).sort());
+      }
+
       for (const v of emma) {
         if (v.lat == null || v.lon == null) continue;
         const uic = (v.vehicleId || '').split(':')[1] || '';
         const m = uic ? emigByUic.get(uic) : null;
         if (m) used.add(m);
-        entries.push({ key: v.vehicleId || ('emma:' + uic), emma: v, emig: m || null });
+        const trips = tripsOf.get(v.vehicleId) || [];
+        const shared = trips.length > 1;
+        // Sorted, so keys do not depend on the order of the feed.
+        const key = (v.vehicleId || ('emma:' + uic)) + (shared && tripId(v) !== trips[0] ? '|' + tripId(v) : '');
+        entries.push({ key, emma: v, emig: m || null, sharedTrip: shared ? tripId(v) : '' });
       }
 
       for (const t of emig) {
@@ -1621,10 +1782,12 @@
     }
 
     let pendingHash = '';
+    const STOP_HASH = 'stop:';
+    const TRIP_HASH = '~';
     function trainHashId(rec) {
       const e = rec.entry;
       const uic = e.emma ? (e.emma.vehicleId || '').split(':')[1] : (e.emig ? e.emig.uicRaw : '');
-      if (uic) return uic;
+      if (uic) return e.sharedTrip ? uic + TRIP_HASH + e.sharedTrip : uic;
       if (e.emig && e.emig.trainId) return e.emig.trainId;
       return e.emma ? (e.emma.vehicleId || '') : '';
     }
@@ -1635,15 +1798,21 @@
     }
     function openFromHash() {
       if (!pendingHash) return false;
-      for (const rec of registry.values()) {
-        if (rec.entry && trainHashId(rec) === pendingHash) {
-          const m = rec.circle || rec.square;
-          if (m) map.setView(m.getLatLng(), Math.max(map.getZoom(), 12));
-          openDetails(rec);
-          return true;
-        }
+      if (pendingHash.startsWith(STOP_HASH)) {
+        if (!lastMetrics) return false;
+        openStop(pendingHash.slice(STOP_HASH.length));
+        return true;
       }
-      return false;
+      const recs = [...registry.values()].filter(r => r.entry);
+      const vehicle = id => id.split(TRIP_HASH)[0];
+      // The exact trip if it is there, otherwise the same vehicle.
+      const rec = recs.find(r => trainHashId(r) === pendingHash) ||
+        recs.find(r => vehicle(trainHashId(r)) === vehicle(pendingHash));
+      if (!rec) return false;
+      const m = rec.circle || rec.square;
+      if (m) map.setView(m.getLatLng(), Math.max(map.getZoom(), 12));
+      openDetails(rec);
+      return true;
     }
 
     function showStaleNotice(html) {
@@ -1816,7 +1985,7 @@
       }
 
       if (sheetOpen) {
-        if (!activeKey || !registry.get(activeKey)) closeDetails();
+        if (!sheetStop && (!activeKey || !registry.get(activeKey))) closeDetails();
         else refreshOpenSheet();
       }
 
@@ -1855,6 +2024,15 @@
       return `${head} (${emigStateLabel(e)})${route ? ' ' + route : ''}`;
     }
 
+    // Vehicles on one line share a name, so add where each one is now.
+    function lineLabel(entry) {
+      const v = entry.emma;
+      const { name, logo } = emmaVehicleName(v.trip);
+      const line = Stops.lineOf(entry);
+      const at = v.stopRelationship && v.stopRelationship.stop && v.stopRelationship.stop.name;
+      return `${logo} ${line && line !== name ? line + ' · ' : ''}${name} → ${v.trip.tripHeadsign || ''}${at ? ' (' + at + ')' : ''}`;
+    }
+
     function focusTrain(key) {
       const rec = registry.get(key);
       if (!rec) return;
@@ -1867,13 +2045,36 @@
     let searchDebounce = null;
     function renderSearch(q, results) {
       q = (q || '').trim().toLowerCase();
-      if (q.length < 2) { results.style.display = 'none'; results.innerHTML = ''; return; }
-      const matches = currentEntries.filter(en => trainSearchHaystack(en).includes(q)).slice(0, 8);
+      const onLine = Stops.lineMatches(currentEntries, q);
+      if (q.length < 2 && !onLine.length) { results.style.display = 'none'; results.innerHTML = ''; return; }
+      // One character is only enough for a line number, not for names.
+      const matches = q.length < 2 ? [] : currentEntries.filter(en => !onLine.includes(en) && trainSearchHaystack(en).includes(q)).slice(0, 8);
+      const stops = q.length < 2 ? [] : Stops.stopNames(currentEntries, q, 5);
       results.innerHTML = '';
-      if (matches.length === 0) {
+      if (matches.length === 0 && stops.length === 0 && onLine.length === 0) {
         results.innerHTML = `<div class="search-empty">${t('noResults')}</div>`;
         results.style.display = 'block';
         return;
+      }
+      for (const en of onLine) {
+        const div = document.createElement('div');
+        div.className = 'search-item';
+        div.textContent = lineLabel(en);
+        div.addEventListener('click', () => {
+          focusTrain(en.key);
+          results.style.display = 'none';
+        });
+        results.appendChild(div);
+      }
+      for (const name of stops) {
+        const div = document.createElement('div');
+        div.className = 'search-item';
+        div.textContent = '🚉 ' + name;
+        div.addEventListener('click', () => {
+          openStop(name);
+          results.style.display = 'none';
+        });
+        results.appendChild(div);
       }
       for (const en of matches) {
         const badge = en.emma ? '●' : '◼';
@@ -2063,13 +2264,76 @@
       applySheetI18n();
     }
 
-    function openDetails(rec) {
-      if (!rec || !rec.entry || !sheetEl) return;
-      pendingHash = '';
+    let sheetStop = null;
+
+    function collapseLegendForSheet() {
       if (!sheetOpen && window.matchMedia('(min-width: 601px)').matches) {
         legendWasOpen = legendOpen;
         if (legendOpen && legendDiv) { legendOpen = false; legendDiv.classList.add('collapsed'); }
       }
+    }
+
+    function deactivateTrain() {
+      if (activeKey) {
+        const rec = registry.get(activeKey);
+        if (rec && rec.entry && rec.entry.emig && rec.entry.emma) hideSquare(rec);
+        if (rec) hideRoute(rec);
+        activeKey = null;
+      }
+      sheetRec = null;
+    }
+
+    function boardTable(rows, gone) {
+      const body = rows.map(function (r) {
+        const { name, logo } = emmaVehicleName(r.trip);
+        const tag = r.role === 'start' ? t('boardStart') : r.role === 'end' ? t('boardEnd') : (r.atStation && !gone) ? t('boardHere') : '';
+        const delay = r.delayMin > 0 ? '+' + r.delayMin : String(r.delayMin);
+        return `<tr>
+          <td><span class="exp">${formatTime(r.expected)}</span><br><span class="sub">${formatTime(r.scheduled)}</span></td>
+          <td><button type="button" class="board-train" data-key="${escapeHtml(r.key)}">${logo} ${escapeHtml(name)}</button><br>` +
+            `<span class="sub">→ ${escapeHtml(r.trip.tripHeadsign || '')}</span>${tag ? ` <span class="tag">${tag}</span>` : ''}</td>
+          <td class="${r.delayMin > 0 ? 'delayed' : ''}">${delay}</td>
+          <td>${escapeHtml(r.track || '-')}</td>
+        </tr>`;
+      }).join('');
+      return `<div class="popup-table-container"><table class="board${gone ? ' gone' : ''}"><thead><tr><th>${t('thTime')}</th><th>${t('thTrain')}</th><th>${t('thDelay')}</th><th>${t('thTrack')}</th></tr></thead><tbody>${body}</tbody></table></div>`;
+    }
+
+    function stopContent(name) {
+      const board = Stops.stopBoard(currentEntries, name, Stops.budapestNowSec());
+      return dTitle('🚉', escapeHtml(name), '') +
+        dSection(`${t('boardUpcoming')} (${board.upcoming.length})`,
+          board.upcoming.length ? boardTable(board.upcoming, false) : `<div>${t('boardEmpty')}</div>`) +
+        (board.departed.length ? dSection(t('boardDeparted'), boardTable(board.departed, true)) : '') +
+        `<p class="d-muted">${t('boardNote')}</p>`;
+    }
+
+    function openStop(name) {
+      if (!name || !sheetEl) return;
+      pendingHash = '';
+      collapseLegendForSheet();
+      deactivateTrain();
+      sheetStop = name;
+      setHash(STOP_HASH + name);
+      sheetBody.innerHTML = stopContent(name);
+      sheetBody.scrollTop = 0;
+      sheetTitle.textContent = name;
+      openSheet();
+      const { lat, lon } = Stops.stopBoard(currentEntries, name, 0);
+      if (lat == null) return;
+      map.setView([lat, lon], Math.max(map.getZoom(), 14), { animate: false });
+      showStationMarker(lat, lon, name);
+      if (window.matchMedia('(max-width: 600px)').matches) {
+        const visibleH = window.innerHeight - (sheetEl.offsetHeight || 0);
+        map.panBy([0, map.latLngToContainerPoint([lat, lon]).y - visibleH * 0.5], { animate: false });
+      }
+    }
+
+    function openDetails(rec) {
+      if (!rec || !rec.entry || !sheetEl) return;
+      pendingHash = '';
+      sheetStop = null;
+      collapseLegendForSheet();
       if (activeKey && activeKey !== rec.key) {
         const prev = registry.get(activeKey);
         if (prev) {
@@ -2092,13 +2356,8 @@
     }
 
     function closeDetails() {
-      if (activeKey) {
-        const rec = registry.get(activeKey);
-        if (rec && rec.entry && rec.entry.emig && rec.entry.emma) hideSquare(rec);
-        if (rec) hideRoute(rec);
-        activeKey = null;
-      }
-      sheetRec = null;
+      deactivateTrain();
+      sheetStop = null;
       setHash(null);
       if (legendWasOpen && legendDiv) { legendOpen = true; legendDiv.classList.remove('collapsed'); }
       legendWasOpen = false;
@@ -2129,6 +2388,12 @@
     }
 
     function refreshOpenSheet() {
+      if (sheetOpen && sheetStop) {
+        const scroll = sheetBody.scrollTop;
+        sheetBody.innerHTML = stopContent(sheetStop);
+        sheetBody.scrollTop = scroll;
+        return;
+      }
       if (!sheetOpen || !sheetRec) return;
       const rec = registry.get(sheetRec.key);
       if (!rec || !rec.entry) { closeDetails(); return; }
@@ -2163,19 +2428,17 @@
       if (sheetExpandBtn) sheetExpandBtn.addEventListener('click', snap);
       if (grab) grab.addEventListener('click', snap);
       sheetBody.addEventListener('click', function (ev) {
-        const el = ev.target.closest && ev.target.closest('.stop-link');
-        if (!el || el.dataset.lat == null) return;
-        const lat = parseFloat(el.dataset.lat), lon = parseFloat(el.dataset.lon);
-        map.setView([lat, lon], Math.max(map.getZoom(), 14));
-        showStationMarker(lat, lon, el.textContent);
-        if (sheetOpen) {
-          const p = map.latLngToContainerPoint([lat, lon]);
-          const visibleH = window.innerHeight - (sheetEl.offsetHeight || 0);
-          map.panBy([0, p.y - visibleH * 0.5], { animate: true });
-        }
+        if (!ev.target.closest) return;
+        const train = ev.target.closest('.board-train');
+        if (train) { focusTrain(train.dataset.key); return; }
+        const stop = ev.target.closest('.stop-link');
+        if (stop) openStop(stop.textContent);
       });
       map.on('click', closeDetails);
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetOpen) closeDetails(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        if (!closeStats() && sheetOpen) closeDetails();
+      });
       applySheetI18n();
     }
 
@@ -2194,6 +2457,7 @@
     setupFollow();
     setupSheet();
     setupAbout();
+    setupStats();
     setupLangPopup();
     applyI18n();
     detectLang();
@@ -2210,5 +2474,8 @@
     loadData();
     setInterval(loadData, 15000);
   </script>
+  <!-- Optional: the page works the same without this file -->
+  <script async src="/holiday.js" data-mount="#follow-box"></script>
+  <script data-goatcounter="https://visit.holavonat.is/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -325,7 +325,7 @@
   </div>
 
   <script>
-    const SHOW_EMIG_PROMO = true;
+    const SHOW_EMIG_PROMO = false;
     const EMIG_SITE_URL = 'https://emig.holavonat.is';
     (function initEmigPromo() {
       if (!SHOW_EMIG_PROMO) return;
@@ -502,17 +502,22 @@
         warningDiv.style.display = "none";
       }
 
-      try {
-        metrics.vehiclePositions.forEach(vehicle => {
-          const delay = Math.round(getCurrentDelay(vehicle.trip.stoptimes, nowSec) / 60);
-          const delayText = delay >= 1 ? `${delay} perc késés` : 'nincs késés';
-          const color = delayColor(delay);
+      (metrics.vehiclePositions || []).forEach(vehicle => {
+        // One faulty vehicle must not stop the rest from being drawn.
+        try {
+          // The feed sometimes sends a train without a timetable.
+          const stoptimes = vehicle.trip.stoptimes || [];
+          const hasTimetable = stoptimes.length > 0;
+          const delay = Math.round(getCurrentDelay(stoptimes, nowSec) / 60);
+          const delayText = !hasTimetable ? 'ismeretlen késés' : delay >= 1 ? `${delay} perc késés` : 'nincs késés';
+          const color = hasTimetable ? delayColor(delay) : '#9e9e9e';
           const heading = vehicle.heading || 0;
           const speed = Math.round((vehicle.speed || 0) * 3.6);
 
           const marker = L.marker([vehicle.lat, vehicle.lon], {
             icon: createMarkerIcon(color, heading)
           }).addTo(map);
+          markers.push(marker);
 
           let vehicleName = "";
           let vehicleLogo = "";
@@ -574,7 +579,7 @@
           });
 
           let table = '<div class="popup-table-container"><table><tr><th>Állomás</th><th>Érk.</th><th>Ind.</th><th>Vágány</th></tr>';
-          vehicle.trip.stoptimes.forEach(stop => {
+          stoptimes.forEach(stop => {
             const arr = formatTime(stop.scheduledArrival);
             const rta = formatTime(stop.realtimeArrival);
             const dep = formatTime(stop.scheduledDeparture);
@@ -734,11 +739,10 @@
             <b>Állomások:</b><br>
             ${table}
           `);
-          markers.push(marker);
-        });
-      } catch (err) {
-        console.error("Hiba történt az adatok betöltésekor:", err);
-      }
+        } catch (err) {
+          console.error("Hiba történt a jármű megjelenítésekor:", vehicle.vehicleId, err);
+        }
+      });
     }
 
     function loadData() {
@@ -759,5 +763,7 @@
     loadData();
     setInterval(loadData, 5000);
   </script>
+  <!-- Optional: the page works the same without this file -->
+  <script async src="/holiday.js"></script>
 </body>
 </html>

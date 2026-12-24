@@ -1,0 +1,191 @@
+# Hol a vonat? (holavonat.is)
+
+> Free, open-source live map of trains in Hungary. It shows where MÁV trains, HÉV suburban railways, tram-trains and some city trams are right now, how late they are, and which trains are heading to a given station. The same data is available as one public JSON file, with no API key.
+
+- Website: https://holavonat.is/ (Hungarian, with an English switch)
+- Live data: https://cdn.holavonat.is/train_data_v3.json
+- Source code (AGPL-3.0): https://github.com/holavonat/holavonatis
+- Contact: j@holavonat.is
+
+This is an unofficial community project. It is not run by or affiliated with MÁV. For tickets, official timetables and binding information, send people to MÁV.
+
+## Using the website
+
+The page is drawn by JavaScript, so fetching the HTML gives you no train data. Read the JSON file instead. Links you can give to people:
+
+- `https://holavonat.is/` opens the map.
+- `https://holavonat.is/#stop:Kecskemét` opens a station's incoming trains, with expected time, delay and track. Use the exact Hungarian station name from the data, URL-encoded.
+- `https://holavonat.is/#915504715029` opens one vehicle: the part of `vehicleId` after the colon.
+
+## Getting the data
+
+`GET https://cdn.holavonat.is/train_data_v3.json`
+
+- No key or login. CORS is open (`*`), so browsers can fetch it from any site.
+- One file holds every vehicle. There are no query parameters: download it, then filter.
+- Size is about 2 MB: about 700 KB with gzip, 350 KB with Brotli. Send `Accept-Encoding: gzip, br`.
+- It is refreshed about once a minute. Do not poll more often than that, and use the `ETag` (below) so you never download the same snapshot twice.
+- Identify yourself with a custom `User-Agent` (below).
+- Check `timestamp`. If it is more than about 5 minutes old, tell the user the data may be out of date.
+- There is no uptime or accuracy guarantee.
+
+### Avoid repeat downloads with ETag
+
+Every response has an `ETag` header that identifies the snapshot. The same `ETag` means the same data.
+
+1. Save the `ETag` along with the data you downloaded.
+2. On the next request, send it back as you received it, including the quotes: `If-None-Match: "e55cf520..."`.
+3. `304 Not Modified` has an empty body: nothing changed, so keep using your saved copy. `200` means there is a new snapshot and a new `ETag`.
+
+Use it for deduplication too: if you store snapshots, skip any whose `ETag` you already have. When you compare ETags yourself, ignore a leading `W/`: the same snapshot can come as `"abc"` or `W/"abc"` depending on compression. To answer several questions within a minute, reuse the copy you have instead of fetching again.
+
+JavaScript running in a web page on another site cannot send `If-None-Match` here (the CORS preflight is refused). Send a `HEAD` request instead, compare its `ETag` with your saved one (ignoring `W/`), and only `GET` the file if it differs.
+
+### Identify your client
+
+If you are a bot, script or AI agent, send a custom `User-Agent` so your traffic can be recognised as automated. Include a name, a version and a page or contact address for whoever runs it:
+
+`User-Agent: example-train-bot/1.0 (+https://example.com/bot)`
+
+Do not pretend to be a normal web browser. If your tool does not let you set the `User-Agent`, leave its default.
+
+### Example: polite polling
+
+```js
+const url = 'https://cdn.holavonat.is/train_data_v3.json';
+const userAgent = 'example-train-bot/1.0 (+https://example.com/bot)'; // Put your own here
+let etag = null;
+let data = null;
+
+async function refresh() {
+  const headers = { 'User-Agent': userAgent };
+  if (etag) headers['If-None-Match'] = etag;
+  const res = await fetch(url, { headers, cache: 'no-store' });
+  if (res.status === 304) return false; // Unchanged: keep using `data`
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  data = await res.json();
+  etag = res.headers.get('etag');
+  return true; // New snapshot
+}
+```
+
+Call `refresh()` at most once a minute. If it fails, wait longer before each retry.
+
+## JSON structure
+
+Shortened example (one vehicle, one stop):
+
+```json
+{
+  "timestamp": "2026-12-24T17:47:38Z",
+  "lastUpdated": 1798134458,
+  "source": { "origin": "https://holavonat.is", "latest": "https://cdn.holavonat.is/train_data_v3.json" },
+  "vehiclePositions": [
+    {
+      "vehicleId": "1:915504715029",
+      "lat": 47.6549683,
+      "lon": 17.5050297,
+      "heading": 256,
+      "speed": 33,
+      "lastUpdated": 1798134427,
+      "stopRelationship": { "status": "IN_TRANSIT_TO", "stop": { "name": "Csorna" } },
+      "trip": {
+        "gtfsId": "1:37008675",
+        "tripShortName": "996 SCARBANTIA InterCity",
+        "tripHeadsign": "Sopron",
+        "tripNumber": "996",
+        "route": { "mode": "RAIL", "shortName": "<span class=\"MNR2007\">&#474;</span>", "longName": "IC SCARBANTIA" },
+        "wheelchairAccessible": "NO_INFORMATION",
+        "bikesAllowed": "NO_INFORMATION",
+        "stoptimes": [
+          {
+            "stop": { "name": "Budapest-Kelenföld", "platformCode": "14", "lat": 47.464444, "lon": 19.02 },
+            "scheduledArrival": 62880,
+            "realtimeArrival": 62940,
+            "arrivalDelay": 60,
+            "scheduledDeparture": 62880,
+            "realtimeDeparture": 62940,
+            "departureDelay": 60
+          }
+        ],
+        "alerts": [],
+        "infoServices": [{ "name": "First class in the train", "tillStopIndex": 8 }],
+        "tripGeometry": { "points": "wku`H_zasB...", "length": 935 }
+      }
+    }
+  ]
+}
+```
+
+### Top level
+
+- `timestamp`: when the snapshot was made, UTC, ISO 8601. `lastUpdated` is the same moment as Unix seconds.
+- `vehiclePositions`: every vehicle currently reporting a position.
+
+### Vehicle (`vehiclePositions[]`)
+
+- `vehicleId`: `operator:number`. Prefix `1` covers MÁV trains, HÉV and tram-trains, where the number is often the 12-digit UIC number. City trams have prefixes such as `BKK`, `debrecen` or `mvkzrt` (Miskolc). It is not always unique: a vehicle can appear twice with two different trips, for example a train that splits. Use `vehicleId` together with `trip.gtfsId` as the key.
+- `lat`, `lon`: position, WGS 84 degrees.
+- `speed`: metres per second (multiply by 3.6 for km/h). Missing means 0 or unknown.
+- `heading`: degrees clockwise from north. Missing means 0 or unknown.
+- `lastUpdated`: when this vehicle last reported, Unix seconds.
+- `stopRelationship`: `status` is `IN_TRANSIT_TO` or `STOPPED_AT` (occasionally missing), and `stop.name` is that next or current stop. Its `lat` and `lon` are always 0; take coordinates from `stoptimes`.
+- `label`: a vehicle label, present on few vehicles.
+- `nextStop`, `trip.arrivalStoptime`: objects whose only field, `arrivalDelay`, is always 0. Do not use them for delays.
+
+### Trip (`trip`)
+
+- `tripShortName`: train number and name, e.g. `996 SCARBANTIA InterCity`. Missing on some trams.
+- `tripHeadsign`: destination.
+- `route.mode`: `RAIL`, `SUBURBAN_RAILWAY` (HÉV), `TRAMTRAIN` or `TRAM`.
+- `route.shortName`: the line number for trams (`6`). For trains it is usually an HTML icon; ignore it.
+- `route.longName`: the line for HÉV (`H5`) and tram-trains (`1`), otherwise a route or train name.
+- `wheelchairAccessible`: `POSSIBLE` or `NO_INFORMATION`, among others. `bikesAllowed`: `ALLOWED`, `NOT_ALLOWED` or `NO_INFORMATION`. `NO_INFORMATION` means unknown, not "no".
+- `stoptimes`: all stops in order, first to last. Occasionally missing.
+- `alerts`: disruption notices. The text is in `alertDescriptionText`, in Hungarian. `effectiveStartDate` and `effectiveEndDate` are Unix seconds.
+- `infoServices`: on-board services and rules. `fromStopIndex` and `tillStopIndex` say which stops they cover; a missing `fromStopIndex` means 0.
+- `tripGeometry.points`: the route line as a Google encoded polyline (precision 5).
+
+### Stop time (`trip.stoptimes[]`)
+
+- All times are **seconds since midnight, Budapest local time**, on the day the trip started. They are not Unix timestamps. 62940 is 17:29.
+- Overnight trips go past 86400: 88200 is 00:30 the next day.
+- `scheduled…` is the timetable and `realtime…` is the expected or actual time.
+- `arrivalDelay`, `departureDelay`: **seconds**. Positive is late, negative is early.
+- `stop.platformCode`: the track. An empty string means unknown.
+
+## Common mistakes
+
+- **Only running trains are listed.** A train appears shortly before it departs (up to about an hour); before that it is missing, so this is not a full timetable. "Not in the data" does not mean "cancelled".
+- **Delays are in seconds,** not minutes.
+- **A train has no single delay.** Use the delay at its next stop: the first item in `stoptimes` whose `realtimeArrival` is later than now.
+- **Budapest has several main stations:** Budapest-Keleti, Budapest-Nyugati, Budapest-Déli and Budapest-Kelenföld are different places.
+- **City tram coverage is partial.** Do not present it as every tram in Hungary.
+
+## Example: next trains at a station
+
+```js
+const station = 'Kecskemét';
+const data = await (await fetch('https://cdn.holavonat.is/train_data_v3.json')).json();
+
+const [h, m, s] = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Budapest' }).split(':').map(Number);
+const now = h * 3600 + m * 60 + s; // For trips that began yesterday, add 86400
+const hhmm = t => new Date((t % 86400) * 1000).toISOString().slice(11, 16);
+
+const trains = data.vehiclePositions
+  .flatMap(v => (v.trip.stoptimes || [])
+    .filter(st => st.stop.name === station && st.realtimeArrival >= now)
+    .map(st => ({ v, st })))
+  .sort((a, b) => a.st.realtimeArrival - b.st.realtimeArrival)
+  .map(({ v, st }) => ({
+    train: v.trip.tripShortName,
+    to: v.trip.tripHeadsign,
+    expected: hhmm(st.realtimeArrival),
+    delayMinutes: Math.round(st.arrivalDelay / 60),
+    track: st.stop.platformCode || 'unknown'
+  }));
+
+console.log(trains);
+```
+
+When you answer with this data, say when it was updated (`timestamp`) and name holavonat.is as the source.
