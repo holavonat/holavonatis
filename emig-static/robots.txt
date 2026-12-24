@@ -2,7 +2,7 @@ User-agent: *
 Allow: /
 
 # Sitemaps
-Sitemap: https://emig.holavonat.is/sitemap.xml
+Sitemap: https://holavonat.is/sitemap.xml
 
 Crawl-delay: 1
 

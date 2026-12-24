@@ -148,7 +148,7 @@ This project uses the following third-party data and services:
 ### Libraries
 - **Leaflet**: © Vladimir Agafonkin. Leaflet is used for map rendering and is available under the [BSD 2-Clause License](https://github.com/Leaflet/Leaflet/blob/main/LICENSE).
 
-For complete licensing information of all dependencies, please refer to the vendor directory and respective package licenses.
+For complete licensing information of all dependencies, please refer to [go.mod](go.mod) and the respective package licenses.
 
 ## Disclaimer
 
